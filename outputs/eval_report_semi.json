@@ -1,0 +1,35 @@
+{
+  "model_path": "saved_models\\siamese_semi.pt",
+  "mining": "semi",
+  "embedding_size": 64,
+  "margin": 0.3,
+  "verification": {
+    "threshold_from_val": 0.78,
+    "accuracy": 0.6706,
+    "roc_auc": 0.7293,
+    "eer": 0.3246,
+    "num_pairs": 5000
+  },
+  "identification": {
+    "centroid": {
+      "gallery_people": 109,
+      "known_probes": 633,
+      "unknown_probes": 509,
+      "id_threshold": 0.2,
+      "rank1_acc": 0.0427,
+      "known_open_set_acc": 0.0205,
+      "unknown_rejection_acc": 0.3576,
+      "balanced_open_set_acc": 0.1891
+    },
+    "1nn": {
+      "gallery_people": 109,
+      "known_probes": 633,
+      "unknown_probes": 509,
+      "id_threshold": 0.2,
+      "rank1_acc": 0.0332,
+      "known_open_set_acc": 0.0221,
+      "unknown_rejection_acc": 0.2318,
+      "balanced_open_set_acc": 0.127
+    }
+  }
+}

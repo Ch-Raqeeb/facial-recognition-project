@@ -1,0 +1,21 @@
+# Python environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Dataset (PDF rule: DO NOT push dataset to GitHub)
+data/
+*.tar.gz
+*.tgz
+
+# Local enrolled user gallery (personal photos / embeddings)
+enrolled_gallery/
+
+# Temporary uploads / OS junk
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

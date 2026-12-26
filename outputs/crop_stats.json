@@ -1,0 +1,7 @@
+{
+  "detector_used": "yunet",
+  "image_size": 96,
+  "total_processed": 13233,
+  "detected_by_model": 13233,
+  "center_crop_fallback": 0
+}

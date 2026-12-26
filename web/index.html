@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VisionID — LFW Facial Recognition</title>
+
+  <!-- Fonts + Bootstrap 5 (allowed stack: HTML, JS, jQuery, Bootstrap, custom CSS) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Top navigation bar -->
+  <header class="app-navbar">
+    <div class="container-xxl d-flex align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+            <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+            <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
+            <path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
+            <circle cx="12" cy="10" r="2.5"/>
+            <path d="M8.5 16.5c.8-1.8 2.1-2.5 3.5-2.5s2.7.7 3.5 2.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">VisionID</div>
+          <div class="brand-sub">Siamese CNN · Triplet Loss · LFW</div>
+        </div>
+      </div>
+
+      <div id="serverBadge" class="server-pill offline" role="status" aria-live="polite">
+        <span class="dot"></span>
+        <span id="serverStatusText">Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-xxl py-4">
+    <!-- Mode Tabs -->
+    <nav class="mode-nav mb-3" role="tablist" aria-label="Application Modes">
+      <button type="button" class="mode-tab active" data-tab="image" role="tab" aria-selected="true">
+        Image Scan
+      </button>
+      <button type="button" class="mode-tab" data-tab="video" role="tab" aria-selected="false">
+        Video Scan
+      </button>
+      <button type="button" class="mode-tab" data-tab="webcam" role="tab" aria-selected="false">
+        Live Webcam
+      </button>
+      <button type="button" class="mode-tab" data-tab="enrol" role="tab" aria-selected="false">
+        Enrol Person
+      </button>
+      <button type="button" class="mode-tab" data-tab="gallery" role="tab" aria-selected="false">
+        Gallery <span id="tabGalleryCount" class="count-pill">0</span>
+      </button>
+    </nav>
+
+    <!-- Clear Feedback / Error Alert Banner -->
+    <div id="alertBox" class="alert-banner info" role="alert" aria-live="polite">
+      <span id="alertText">Upload a photo to detect and identify faces.</span>
+    </div>
+
+    <div class="row g-4 align-items-start">
+      <!-- Left Main Workspace -->
+      <div class="col-lg-8">
+        <!-- Tab Controls: IMAGE -->
+        <section class="panel-card mb-3 tab-panel" data-panel="image">
+          <label for="imageInput" class="drop-zone" id="imageDropZone">
+            <input type="file" id="imageInput" accept="image/*" hidden>
+            <div class="drop-title">Drop an image here or click to browse</div>
+            <div class="drop-hint">Supports JPG, PNG, WEBP. Face boxes and match scores appear immediately.</div>
+          </label>
+        </section>
+
+        <!-- Tab Controls: VIDEO -->
+        <section class="panel-card mb-3 tab-panel" data-panel="video" hidden>
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div class="flex-grow-1" style="min-width:220px">
+              <label for="videoInput" class="form-label fw-semibold mb-1">Choose a short video clip</label>
+              <input type="file" id="videoInput" accept="video/*" class="form-control">
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" id="recordVideoBtn" class="btn btn-outline-danger">Record Video</button>
+              <button type="button" id="stopRecordBtn" class="btn btn-danger" hidden>Stop Recording</button>
+              <span id="recordTimer" class="badge text-bg-danger mono-text" hidden>REC 0s</span>
+            </div>
+          </div>
+          <div id="videoSummary" class="small text-muted mono-text mt-2"></div>
+        </section>
+
+        <!-- Tab Controls: WEBCAM -->
+        <section class="panel-card mb-3 tab-panel" data-panel="webcam" hidden>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex gap-2">
+              <button type="button" id="startCamBtn" class="btn btn-teal">Start Webcam</button>
+              <button type="button" id="stopCamBtn" class="btn btn-outline-secondary" disabled>Stop</button>
+            </div>
+            <span id="liveFrameTag" class="badge text-bg-light border mono-text">Idle</span>
+          </div>
+        </section>
+
+        <!-- Tab Controls: ENROL -->
+        <section class="panel-card mb-3 tab-panel" data-panel="enrol" hidden>
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label for="personName" class="form-label fw-semibold mb-1">Full Name</label>
+              <input type="text" id="personName" class="form-control" placeholder="e.g. Ali Hassan" autocomplete="off">
+            </div>
+            <div class="col-md-7">
+              <label for="enrolInput" class="form-label fw-semibold mb-1">Upload Clear Photos (multiple recommended)</label>
+              <input type="file" id="enrolInput" accept="image/*" multiple class="form-control">
+            </div>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+            <button type="button" id="enrolUploadBtn" class="btn btn-teal">Enrol Selected Photos</button>
+            <button type="button" id="enrolCaptureBtn" class="btn btn-outline-dark">Capture 6 Webcam Shots</button>
+            <div id="enrolProgress" class="small text-muted ms-auto mono-text"></div>
+          </div>
+        </section>
+
+        <!-- Dedicated Preview Stage (used by Image, Video, Webcam, Enrol Camera) -->
+        <section id="stageCard" class="stage-card">
+          <div id="stagePlaceholder" class="stage-placeholder">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 8V5a2 2 0 0 1 2-2h3"/>
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+              <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+              <path d="M21 16v3a2 2 0 0 1-2 2h-3"/>
+              <circle cx="12" cy="11" r="3"/>
+              <path d="M7.5 17.5c1-2 2.5-3 4.5-3s3.5 1 4.5 3"/>
+            </svg>
+            <span class="mt-2">Preview area ready — select an input above</span>
+          </div>
+
+          <div id="loadingOverlay" class="loading-overlay" hidden>
+            <div class="spinner-border text-light" role="status"></div>
+            <span id="loadingLabel" class="mt-2 small">Processing...</span>
+          </div>
+
+          <div class="media-wrapper">
+            <img id="previewImg" alt="Uploaded photo preview" hidden>
+            <video id="previewVideo" playsinline muted hidden></video>
+            <canvas id="overlayCanvas"></canvas>
+          </div>
+        </section>
+
+        <!-- Tab View: DEDICATED GALLERY PAGE -->
+        <section class="panel-card tab-panel" data-panel="gallery" hidden>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+              <h2 class="h5 fw-bold mb-0">Enrolled Gallery</h2>
+              <p class="text-muted small mb-0">Everyone currently known to VisionID.</p>
+            </div>
+            <input type="search" id="gallerySearch" class="form-control form-control-sm" style="max-width:220px" placeholder="Search person...">
+          </div>
+          <div id="galleryGrid" class="row g-3"></div>
+        </section>
+      </div>
+
+      <!-- Right Sidebar: Detected Faces + Performance + Live Controls -->
+      <aside class="col-lg-4 d-flex flex-column gap-3">
+        <!-- Detected faces -->
+        <div class="panel-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h3 class="side-heading mb-0">Faces Detected</h3>
+            <span id="faceCountBadge" class="badge rounded-pill text-bg-secondary">0</span>
+          </div>
+          <ul id="detectedList" class="detected-list mb-0">
+            <li class="text-muted small">No faces in current view.</li>
+          </ul>
+        </div>
+
+        <!-- Performance metrics -->
+        <div class="panel-card">
+          <h3 class="side-heading mb-3">Performance</h3>
+          <div class="row g-2">
+            <div class="col-6">
+              <div class="stat-tile">
+                <div class="stat-label">Latency</div>
+                <div id="metricLatency" class="stat-value">—</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-tile">
+                <div class="stat-label">FPS</div>
+                <div id="metricFps" class="stat-value">—</div>
+              </div>
+            </div>
+          </div>
+          <div id="modelInfoLine" class="model-meta mt-2">Model: checking...</div>
+        </div>
+
+        <!-- Live recognition settings -->
+        <div class="panel-card">
+          <h3 class="side-heading mb-3">Live Settings</h3>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <label for="thresholdSlider" class="fw-medium">Match Threshold (distance)</label>
+              <span id="thresholdValue" class="mono-text fw-semibold">0.65</span>
+            </div>
+            <input type="range" class="form-range" id="thresholdSlider" min="0.15" max="1.50" step="0.05" value="0.65">
+            <div class="d-flex justify-content-between tiny-text text-muted">
+              <span>Stricter (0.15)</span>
+              <span>Looser (1.50)</span>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <label for="skipSlider" class="fw-medium">Run Model Every N Frames</label>
+              <span id="skipValue" class="mono-text fw-semibold">3</span>
+            </div>
+            <input type="range" class="form-range" id="skipSlider" min="1" max="8" step="1" value="3">
+            <div class="d-flex justify-content-between tiny-text text-muted">
+              <span>Every frame (1)</span>
+              <span>Faster (8)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="small fw-medium mb-2">Gallery Matching Method</div>
+            <div class="btn-group w-100" role="group" aria-label="Matching method">
+              <input type="radio" class="btn-check" name="matchMethod" id="methodCentroid" value="centroid" checked>
+              <label class="btn btn-outline-dark btn-sm" for="methodCentroid">Class Centroids</label>
+
+              <input type="radio" class="btn-check" name="matchMethod" id="method1nn" value="1nn">
+              <label class="btn btn-outline-dark btn-sm" for="method1nn">Nearest (1-NN)</label>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>

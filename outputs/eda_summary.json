@@ -1,0 +1,20 @@
+{
+  "total_identities": 5749,
+  "total_images": 13233,
+  "single_image_identities": 4069,
+  "single_image_percent": 70.78,
+  "multi_image_identities_2plus": 1680,
+  "multi_image_identities_5plus": 423,
+  "multi_image_identities_10plus": 158,
+  "min_images_per_person": 1,
+  "median_images_per_person": 1.0,
+  "mean_images_per_person": 2.3,
+  "max_images_per_person": 530,
+  "most_frequent_person": "George_W_Bush",
+  "image_sizes": {
+    "250x250": 13233
+  },
+  "color_modes": {
+    "RGB": 13233
+  }
+}
